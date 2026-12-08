@@ -25,9 +25,42 @@ int spaces =0;
 char pass[100];
 int total_characters;
 
+// declaring function for -- common 20 password checker
 
-// declaring function
-void pass_strength(){
+int check_common_passwords(char pass[]){
+
+    FILE *fp;
+    char word[1024];
+
+    fp = fopen("top-20-common-SSH-passwords.txt", "r");
+
+    if (fp == NULL){
+        printf("Error! Password Dataset Not Found!\n");
+        return -1;
+    }
+
+    while(fgets(word, sizeof(word), fp)){
+
+        // remove newline character
+        word[strcspn(word, "\n\r")] = '\0';
+
+        // compare user password with dataset
+        if (strcmp(pass, word) == 0){
+            fclose(fp);
+            return 1; // common password found
+        }
+
+        
+    }
+    fclose(fp);
+    return 0; // password not found
+
+
+}
+
+
+// declaring function for -- password strength cheaker
+void pass_strength(char pass[]){
 
 // programe starts here
 
@@ -67,17 +100,31 @@ printf("Total Spaces: %d\n", spaces);
 
 int main(){
 
-    printf("Enter Your Password: ");
+    printf("Enter Your Password(enter 0 to close): ");
     scanf("%99s", pass);
     int total_characters = strlen(pass);
-    
+
+    // programe quitting feature
+    if (strcmp(pass, "0") == 0){
+        printf("Program Closed.\n");
+        return 0;
+    }
 
     if(total_characters >=8){
-        pass_strength();
+        if (check_common_passwords(pass) == 1){
+            printf("Your Giver Password Is Vulnerable! Found In Our Common Password Database, \nTry Again ...\n\n");
+            main();
+        }
+
+        else{
+            pass_strength(pass);
+        }
+
+        
     }
 
     else{
-        printf("Password Need to be at least 8 character long!\n");
+        printf("Password Need to be at least 8 character long!\n\n");
         main();
     }
 }
